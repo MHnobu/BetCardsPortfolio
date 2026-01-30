@@ -16,8 +16,12 @@ public class PersonalTexts : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _playerNameText;
     // プレイヤーのキャラクターイメージ
     [SerializeField] private Image _playerCharacterImage;
+    // プレイヤーイメージの背景
+    [SerializeField] private Image _playerCharacterBackGround;
     // キャラクターのスプライト達
     [SerializeField] private List<Sprite> _characterImages = new List<Sprite>();
+    // キャラクター背景のスプライト達
+    [SerializeField] private List<Sprite> _characterBackGrounds = new List<Sprite>();
     // このテキスト群が上から何番目のものか
     [SerializeField] private int _textNum;
 
@@ -50,13 +54,14 @@ public class PersonalTexts : MonoBehaviour
     private void Start()
     {
         // 自分が表示する順位のPlayerDataを取得
-        _data = ResultManager.Instance.GetResultData(_textNum);
+        // _data = ResultManager.Instance.GetResultData(_textNum);
+        ResultManager.Instance.ResisterResultAction(() =>  _data = ResultManager.Instance.GetResultData(_textNum));
 
         // シーン遷移後に見えなくなるように
         _rankImage.gameObject.SetActive(false);
         _pointText.gameObject.SetActive(false);
         _playerNameText.gameObject.SetActive(false);
-        _playerCharacterImage.gameObject.SetActive(false);
+        _playerCharacterBackGround.gameObject.SetActive(false);
 
         // スコアボードテキストのスケールの初期値保存
         _minRankTextScale = _rankImage.transform.localScale.x;
@@ -69,7 +74,6 @@ public class PersonalTexts : MonoBehaviour
     {
         _pointText.text = $"{_data.Chip}Pt";
         _playerNameText.text = $"Player{_textNum + 1}";
-        _playerCharacterImage.sprite = _characterImages[_data.CharaIndex];
     }
 
     /// <summary>
@@ -89,7 +93,7 @@ public class PersonalTexts : MonoBehaviour
     /// </summary>
     public async UniTask PointAnimation()
     {
-        _pointText.text = $"{FontConverter.CharConversion(_data.Chip.ToString())}Pt";
+        _pointText.text = $"{FontConverter.CharConversion(_data.Chip.ToString())}";
 
         _pointText.transform.localScale = new Vector3(_maxPointTextScale, _maxPointTextScale, _maxPointTextScale);
         _pointText.gameObject.SetActive(true);
@@ -119,11 +123,15 @@ public class PersonalTexts : MonoBehaviour
     public async UniTask PlayerIconImageAnimation()
     {
         _playerCharacterImage.sprite = _characterImages[_data.PlayerId];
+        _playerCharacterBackGround.sprite = _characterBackGrounds[_data.PlayerId];
 
+        // _playerCharacterImage.color = new Color(1f, 1f, 1f, 0f);
+        _playerCharacterBackGround.color = new Color(1f, 1f, 1f, 0f);
         _playerCharacterImage.color = new Color(1f, 1f, 1f, 0f);
-        _playerCharacterImage.gameObject.SetActive(true);
+        _playerCharacterBackGround.gameObject.SetActive(true);
 
-        await _playerCharacterImage.DOFade(1, _playerCharacterImageAnimDuration)
-                .SetEase(Ease.Linear);
+        var sequence = DOTween.Sequence();
+        await sequence.Append(_playerCharacterBackGround.DOFade(1, _playerCharacterImageAnimDuration))
+                        .Append(_playerCharacterImage.DOFade(1, _playerCharacterImageAnimDuration));
     }
 }

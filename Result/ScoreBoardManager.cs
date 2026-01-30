@@ -15,7 +15,7 @@ public class ScoreBoardManager : MonoBehaviour
     }
 
     [Button]
-    private async UniTask DoScoreBoardAnimation()
+    public async UniTask DoScoreBoardAnimation()
     {
 
         for(int i = _personalTexts.Count; i > 0; i--)
@@ -24,8 +24,8 @@ public class ScoreBoardManager : MonoBehaviour
             await WaitLittleSecond();
             await _personalTexts[i - 1].PointAnimation();
             await WaitLittleSecond();
-            await _personalTexts[i - 1].PlayerNameAnimation();
-            await WaitLittleSecond();
+            // await _personalTexts[i - 1].PlayerNameAnimation();
+            // await WaitLittleSecond();
             await _personalTexts[i - 1].PlayerIconImageAnimation();
             await WaitLittleSecond();
         }

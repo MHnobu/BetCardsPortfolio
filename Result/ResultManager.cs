@@ -1,12 +1,29 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
+
+
+public class PlayerData
+{
+    //プレイヤーID
+    private int _playerId = 0;
+    public int PlayerId { get {return _playerId;} set {_playerId = value;}}
+
+    //プレイヤーの所持金
+    private int _chip = 0;
+    public int Chip { get { return _chip;} set { _chip = value;}}
+}
+
 
 public class ResultManager : MonoBehaviour
 {
     private List<PlayerData> _playerDatas = new List<PlayerData>();
     public static ResultManager Instance;
+
+    private ScoreBoardManager _scoreBoardManager;
+
+    private Action _resultAction;
 
     void Awake()
     {
@@ -19,33 +36,6 @@ public class ResultManager : MonoBehaviour
         Instance = this;
 
         _playerDatas = new List<PlayerData>();
-
-        // テスト用の仮データ
-        List<PlayerData> data = new List<PlayerData>();
-        PlayerData testData1 = new PlayerData
-        {
-            PlayerId = 0,
-            Chip = 1000,
-            CharaIndex = 1,
-        };
-        PlayerData testData2 = new PlayerData
-        {
-            PlayerId = 1,
-            Chip = 2000,
-            CharaIndex = 2,
-        };
-        PlayerData testData3 = new PlayerData
-        {
-            PlayerId = 2,
-            Chip = 3000,
-            CharaIndex = 3,
-        };
-
-        data.Add(testData1);
-        data.Add(testData2);
-        data.Add(testData3);
-
-        SetResultData(data);
     }
 
     void OnDestroy()
@@ -60,12 +50,10 @@ public class ResultManager : MonoBehaviour
     /// リザルトの表示用にPlayerDataのリストを入れる用の関数です
     /// </summary>
     /// <param name="data">PlayerData型のリスト</param>
-    public void SetResultData(List<PlayerData> data)
+    public void SetResultData()
     {
-        for(int i = 0; i < data.Count; i++)
-        {
-            _playerDatas.Add(data[i]);
-        }
+        // ここでGameManagerから各プレイヤーのデータをもらってきてください
+        // _playerDatas = GameManager.Instance.~~();
         SortDataRank();
     }
 
@@ -75,8 +63,10 @@ public class ResultManager : MonoBehaviour
     /// </summary>
     private void SortDataRank()
     {
-         _playerDatas = _playerDatas.OrderByDescending(x => x.Chip) // OrderByDescending という関数で、指定した値で降順に並び替えれます
+        _playerDatas = _playerDatas.OrderByDescending(x => x.Chip) // OrderByDescending という関数で、指定した値で降順に並び替えれます
                         .ToList();
+        ResultEvent();
+        _scoreBoardManager.ScoreAnimations();
     }
 
     /// <summary>
@@ -87,5 +77,15 @@ public class ResultManager : MonoBehaviour
     public PlayerData GetResultData(int textPlace)
     {
         return _playerDatas[textPlace];
+    }
+
+    public void ResultEvent()
+    {
+        _resultAction?.Invoke();
+    }
+
+    public void ResisterResultAction(Action action)
+    {
+        _resultAction += action;
     }
 }
